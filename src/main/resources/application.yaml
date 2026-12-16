@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: demo-springai
+  ai:
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        model: dolphinlabs/llama3.2-3b-uncensored:latest
+  # swagger-ui custom path
+springdoc:
+  swagger-ui:
+    path: "/swagger-ui.html"
