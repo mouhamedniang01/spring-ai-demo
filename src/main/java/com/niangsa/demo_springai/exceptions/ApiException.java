@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
 
 @RestControllerAdvice
 public class ApiException {
-    private final LocalDateTime NOW = LocalDateTime.now();
-
 
     @ExceptionHandler(HttpClientErrorException.MethodNotAllowed.class)
     public ResponseEntity<ErrorMessage> handleNotAllowedMethod(HttpClientErrorException.MethodNotAllowed e){
@@ -33,10 +31,6 @@ public class ApiException {
      * @return ErrorMessage
      */
     private ErrorMessage buildErrorMessage(Exception e, HttpStatus status) {
-        return  ErrorMessage.builder()
-                .code(status.ordinal())
-                .message(e.getMessage())
-                .timeStamp(NOW)
-                .build();
+        return new ErrorMessage(e.getMessage(), status.value(), LocalDateTime.now());
     }
 }
