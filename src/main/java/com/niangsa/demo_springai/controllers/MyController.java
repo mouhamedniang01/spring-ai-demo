@@ -1,7 +1,5 @@
 package com.niangsa.demo_springai.controllers;
 
-import lombok.AllArgsConstructor;
-import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -9,11 +7,10 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * Contrôleur REST qui relaie la question de l'utilisateur vers le LLM (Ollama).
  * <p>
- * {@code @RequiredArgsConstructor} (Lombok) génère le constructeur qui reçoit
- * les champs {@code final} : Spring injecte ainsi {@link ChatClient}.
+ * Spring AI ne fournit pas de bean {@link ChatClient}, seulement un
+ * {@code ChatClient.Builder} : on l'injecte et on construit le client dans le constructeur.
  */
 @RestController
-
 public class MyController {
 
     /** Client haut niveau de Spring AI pour construire et envoyer les prompts. */
