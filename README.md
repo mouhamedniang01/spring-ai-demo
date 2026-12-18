@@ -3,10 +3,14 @@
 Projet d'apprentissage de **Spring AI** avec un LLM qui tourne en local grâce à **Ollama**.
 Il suit le fil rouge « Chef de cuisine IA » : un seul projet, enrichi lab après lab (prompt système, sortie structurée, outils, mémoire, RAG, MCP).
 
+Set Up model : 
+```
+docker exec -it ollama ollama pull hf.co/mradermacher/Llama-3.2-1B-Instruct-Uncensored-GGUF:Q4_K_M
+```
 Aujourd'hui, l'application expose un endpoint REST. Il reçoit une question, la transmet au modèle via `ChatClient` et renvoie la réponse.
 
 ```
-Navigateur ──► GET /ai ──► MyController ──► ChatClient ──► Ollama (localhost:11434) ──► llama3.2 3B
+Navigateur ──► POST /api/chat ──► MyController ──► ChatClient ──► Ollama (localhost:11434) ──► llama3.2 1B uncensored
 ```
 
 ## Stack
@@ -16,7 +20,7 @@ Navigateur ──► GET /ai ──► MyController ──► ChatClient ──�
 | Java | 21 |
 | Spring Boot | 4.2.0 |
 | Spring AI (BOM) | 2.1.0 |
-| Modèle de chat | `dolphinlabs/llama3.2-3b-uncensored` via Ollama |
+| Modèle de chat | `hf.co/mradermacher/Llama-3.2-1B-Instruct-Uncensored-GGUF:Q4_K_M` via Ollama |
 | Documentation de l'API | springdoc-openapi 3.3.0 (Swagger UI) |
 
 > Le fil rouge recommande Spring Boot 4.1.2 et Spring AI 2.0.2. Ce projet utilise des versions plus récentes (4.2.0 et 2.1.0).
@@ -28,7 +32,7 @@ Navigateur ──► GET /ai ──► MyController ──► ChatClient ──�
 3. Le modèle téléchargé :
 
    ```powershell
-   ollama pull dolphinlabs/llama3.2-3b-uncensored
+   ollama pull hf.co/mradermacher/Llama-3.2-1B-Instruct-Uncensored-GGUF:Q4_K_M
    ```
 
 Maven n'a pas besoin d'être installé : le wrapper `mvnw` est fourni.
@@ -45,8 +49,8 @@ Ou, dans IntelliJ, lance `DemoSpringaiApplication`.
 
 | URL | Rôle |
 |-----|------|
-| `http://localhost:8080/ai?userInput=Quels ingrédients pour une omelette ?` | Pose une question au modèle |
-| `http://localhost:8080/swagger-ui.html` | Interface Swagger pour tester l'API |
+| `http://localhost:8090/ai?userInput=Quels ingrédients pour une omelette ?` | Pose une question au modèle |
+| `http://localhost:8090/swagger-ui.html` | Interface Swagger pour tester l'API |
 
 ## Configuration
 
@@ -58,7 +62,7 @@ spring:
     ollama:
       base-url: http://localhost:11434
       chat:
-        model: dolphinlabs/llama3.2-3b-uncensored:latest
+        model: hf.co/mradermacher/Llama-3.2-1B-Instruct-Uncensored-GGUF:Q4_K_M
 ```
 
 La clé à utiliser est `spring.ai.ollama.chat.model`. Si elle est absente ou mal écrite, Spring AI demande le modèle `mistral` par défaut, et Ollama répond `404 model 'mistral' not found`.

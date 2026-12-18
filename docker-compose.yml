@@ -1,18 +1,5 @@
-services:
-  app:
-    build: .
-    ports:
-      - "8080:8080"
-    environment:
-      - SPRING_AI_OLLAMA_BASE_URL=http://ollama:11434
-      # Spring AI downloads the model on first start if Ollama doesn't have it yet.
-      - SPRING_AI_OLLAMA_INIT_PULL_MODEL_STRATEGY=when_missing
-      - SPRING_AI_OLLAMA_INIT_TIMEOUT=20m
-    depends_on:
-      ollama:
-        condition: service_healthy
-    restart: unless-stopped
 
+services:
   ollama:
     image: ollama/ollama:latest
     container_name: ollama
@@ -25,21 +12,39 @@ services:
     healthcheck:
       test: ["CMD", "ollama", "list"]
       interval: 10s
+      timeout: 5s
       retries: 10
     restart: unless-stopped
+
+  ollama-model-init:
+    image: ollama/ollama:latest
+    container_name: ollama-model-init
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        ollama pull hf.co/mradermacher/Llama-3.2-1B-Instruct-Uncensored-GGUF:Q4_K_M
+    restart: "no"
 
   ollama-webui:
     image: ghcr.io/open-webui/open-webui:main
     container_name: ollama-webui
     ports:
-      - "127.0.0.1:8090:8080" # auth disabled: reachable from this machine only
+      - "3000:8080"
     volumes:
       - webui-data:/app/backend/data
     environment:
       - OLLAMA_BASE_URL=http://ollama:11434
       - WEBUI_AUTH=False
     depends_on:
-      - ollama
+      ollama:
+        condition: service_healthy
+      ollama-model-init:
+        condition: service_completed_successfully
     restart: unless-stopped
 
 volumes:
